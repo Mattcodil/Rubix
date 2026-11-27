@@ -1,0 +1,10 @@
+{
+  "appId": "app.cubix.game",
+  "appName": "کیوبیکس",
+  "webDir": "www",
+  "backgroundColor": "#0c0f1f",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0c0f1f"
+  }
+}
