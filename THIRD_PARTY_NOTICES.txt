@@ -217,3 +217,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
+In-app purchases - @capgo/native-purchases (Capacitor plugin, Google Play Billing)
+   https://github.com/Cap-go/capacitor-native-purchases
+   Licensed under the Mozilla Public License 2.0 (MPL-2.0): https://www.mozilla.org/MPL/2.0/
+   The plugin source is used unmodified; its license text ships inside the npm package.

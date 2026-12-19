@@ -205,6 +205,10 @@ body.replaying .dock,body.replaying .seg,body.replaying .lvl,body.replaying .top
 .throw .act.buy{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .throw .act:disabled{opacity:.45}
 .throw.lock .sw6{filter:saturate(.5) brightness(.75)}
+.coinic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:rgba(255,194,71,.14);flex:none}
+.tagc{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:99px;background:var(--accent);color:#1a1405;font-size:10.5px;font-weight:700}
+.duelopts{display:flex;gap:10px;justify-content:space-between;align-items:center;margin:8px 0}
+#duelIn{width:100%;height:46px;margin:10px 0 6px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-family:var(--f-num);font-size:13px;direction:ltr;text-align:left}
 .subh{margin:18px 0 6px;font-size:15px;font-weight:800}
 textarea{width:100%;min-height:84px;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-family:var(--f-num);font-size:12px;line-height:1.5;direction:ltr;resize:vertical;-webkit-user-select:text;user-select:text}
 .bkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
@@ -356,7 +360,7 @@ textarea{width:100%;min-height:84px;margin:6px 0;padding:10px 12px;border-radius
 
 <section class="sheet" id="bookSheet" role="dialog" aria-modal="true" aria-label="کتابچه‌ی حل" dir="rtl" lang="fa">
   <div class="sheet-h">
-    <h2>آموزش حل روبیک</h2>
+    <h2>آموزش حل مکعب</h2>
     <button class="x" data-close aria-label="بستن">×</button>
   </div>
   <div id="bookBody"></div>
@@ -388,6 +392,10 @@ textarea{width:100%;min-height:84px;margin:6px 0;padding:10px 12px;border-radius
     <button class="btn" id="rReplay">بازپخش حرکت‌ها</button>
     <button class="btn" id="rShare">کارت اشتراک</button>
   </div>
+  <div class="res-actions two" id="rDuelRow" hidden>
+    <button class="btn primary" id="rDuelSend">فرستادن چالش به دوست</button>
+    <button class="btn" id="rDuelCopy">کپی پیام</button>
+  </div>
 </section>
 
 <section class="sheet" id="daySheet" role="dialog" aria-modal="true" aria-label="چالش روزانه" dir="rtl" lang="fa">
@@ -403,6 +411,16 @@ textarea{width:100%;min-height:84px;margin:6px 0;padding:10px 12px;border-radius
   </div>
   <div id="dayList"></div>
   <button class="btn primary primary-wide" id="dayGo">شروع چالش امروز</button>
+  <h3 class="subh">چالش دوستان</h3>
+  <p class="cap">یه مکعب بساز و کدش رو برای دوستت بفرست، یا کدی که دوستت فرستاده رو بزن؛ هر دو دقیقاً یه اسکرامبل می‌گیرین. بدون راهنما و برگشت؛ کمترین حرکت و بعد کمترین زمان برنده‌ست.</p>
+  <div class="duelopts">
+    <div class="seg sizes" id="dSizes" role="group" aria-label="اندازه مکعب چالش"><button data-n="2" aria-pressed="false">2×2</button><button data-n="3" aria-pressed="true">3×3</button><button data-n="4" aria-pressed="false">4×4</button></div>
+    <div class="seg" id="dDiff" role="group" aria-label="سختی"><button data-d="0" aria-pressed="false">آسان</button><button data-d="1" aria-pressed="true">معمولی</button><button data-d="2" aria-pressed="false">سخت</button></div>
+  </div>
+  <button class="btn primary-wide" id="duelNew">ساخت چالش و شروع</button>
+  <input id="duelIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="کد یا پیام چالش دوستت رو اینجا بچسبون" aria-label="کد چالش">
+  <button class="btn primary-wide" id="duelGo" style="margin-top:0">شروع با این کد</button>
+  <div class="msg" id="duelMsg" role="status"></div>
 </section>
 
 <section class="sheet" id="achSheet" role="dialog" aria-modal="true" aria-label="دستاوردها" dir="rtl" lang="fa">
@@ -414,13 +432,26 @@ textarea{width:100%;min-height:84px;margin:6px 0;padding:10px 12px;border-radius
   <div class="lrows" id="achList"></div>
 </section>
 
+<section class="sheet" id="shopSheet" role="dialog" aria-modal="true" aria-label="فروشگاه" dir="rtl" lang="fa">
+  <div class="sheet-h">
+    <h2>فروشگاه</h2>
+    <span class="tot"><b id="shopCoins">0</b> سکه</span>
+    <button class="x" data-close aria-label="بستن">×</button>
+  </div>
+  <p class="cap">با سکه، مدل و رنگ‌بندی می‌خری. قیمت‌ها مستقیم از گوگل‌پلی خونده می‌شن و پرداخت کامل داخل خود گوگل‌پلی انجام می‌شه؛ کیوبیکس به اطلاعات کارتت دسترسی نداره.</p>
+  <div class="lrows" id="shopList"></div>
+  <div class="msg" id="shopMsg" role="status"></div>
+  <button class="btn primary-wide" id="shopRestore">بازیابی خریدها</button>
+</section>
+
 <section class="sheet" id="themeSheet" role="dialog" aria-modal="true" aria-label="ظاهر مکعب" dir="rtl" lang="fa">
   <div class="sheet-h">
     <h2>ظاهر مکعب</h2>
     <span class="tot"><b id="coinTot">0</b> سکه</span>
+    <button class="btn" id="openShop" style="height:34px;padding:0 12px;min-width:0">+ سکه</button>
     <button class="x" data-close aria-label="بستن">×</button>
   </div>
-  <p class="cap">سکه رو با ستاره، چالش روزانه و دستاوردها جمع می‌کنی. هر تم یا با سکه خریده می‌شه یا با یه دستاورد رایگان باز می‌شه.</p>
+  <p class="cap">سکه رو با ستاره، چالش روزانه و دستاوردها جمع می‌کنی. هر مدل یا رنگ‌بندی با سکه خریده می‌شه؛ بعضی رنگ‌ها با یه دستاورد هم رایگان باز می‌شن.</p>
   <div class="lrows" id="themeList"></div>
 </section>
 
@@ -452,7 +483,7 @@ textarea{width:100%;min-height:84px;margin:6px 0;padding:10px 12px;border-radius
   <textarea id="bkIn" placeholder="برای بازیابی، کد پشتیبان رو اینجا بچسبون" aria-label="بازیابی کد"></textarea>
   <button class="btn" id="bkRestore" style="width:100%;height:46px;font-size:14px">بازیابی از کد</button>
   <div class="msg" id="bkMsg" role="status"></div>
-  <p class="about">حل‌کننده‌ی ۳×۳ و راهنمای درس‌ها از روی پروژه‌ی متن‌باز pglass/cube (مجوز MIT، حق نشر ۲۰۱۴ و ۲۰۲۰ Paul Glass) به جاوااسکریپت پورت شده. فونت‌ها: Vazirmatn و JetBrains Mono (مجوز SIL OFL)، گرافیک: three.js (MIT). هیچ داده‌ای جمع‌آوری یا ارسال نمی‌شه.</p>
+  <p class="about">حل‌کننده‌ی ۳×۳ و راهنمای درس‌ها از روی پروژه‌ی متن‌باز pglass/cube (مجوز MIT، حق نشر ۲۰۱۴ و ۲۰۲۰ Paul Glass) به جاوااسکریپت پورت شده. فونت‌ها: Vazirmatn و JetBrains Mono (مجوز SIL OFL)، گرافیک: three.js (MIT). خرید درون‌برنامه: @capgo/native-purchases (MPL-2.0). هیچ داده‌ای جمع‌آوری یا ارسال نمی‌شه.</p>
   <button class="wipe" id="wipeAll">پاک کردن پیشرفت آموزش و مراحل</button>
 </section>
 
@@ -967,6 +998,30 @@ scene.add(camera);
 scene.add(new T.AmbientLight(0xffffff,0.62));
 var key=new T.DirectionalLight(0xffffff,0.5); key.position.set(2,4,3); camera.add(key);
 var fill=new T.DirectionalLight(0xbfd0ff,0.2); fill.position.set(-3,-1,2); camera.add(fill);
+var rim=new T.DirectionalLight(0x9bb6ff,0.28); rim.position.set(-2,3,-4); camera.add(rim);
+/* soft studio reflection map: gives stickers a glossy highlight without changing their colours */
+var envTex=null;
+try{
+  var ecv=document.createElement('canvas'); ecv.width=256; ecv.height=128; var eg=ecv.getContext('2d');
+  var egr=eg.createLinearGradient(0,0,0,128); egr.addColorStop(0,'#dfe6ff'); egr.addColorStop(0.45,'#6a73a6'); egr.addColorStop(0.55,'#2a2f55'); egr.addColorStop(1,'#080a14');
+  eg.fillStyle=egr; eg.fillRect(0,0,256,128);
+  eg.shadowColor='#fff'; eg.shadowBlur=14; eg.fillStyle='rgba(255,255,255,0.95)';
+  eg.fillRect(30,18,64,16); eg.fillRect(150,28,70,12); eg.fillRect(214,56,22,24);
+  var etx=new T.CanvasTexture(ecv); etx.mapping=T.EquirectangularReflectionMapping;
+  if(T.sRGBEncoding!==undefined) etx.encoding=T.sRGBEncoding; if(T.SRGBColorSpace) etx.colorSpace=T.SRGBColorSpace;
+  var pm=new T.PMREMGenerator(renderer); envTex=pm.fromEquirectangular(etx).texture; etx.dispose(); pm.dispose();
+}catch(err){ envTex=null; }
+/* a glow behind the cube in the theme's colour, and a soft contact shadow under it */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='#aura,#floor{position:absolute;left:50%;pointer-events:none;z-index:0}'
+   +'#aura{top:50%;width:calc(var(--r,150px)*2.5);height:calc(var(--r,150px)*2.5);transform:translate(-50%,-52%);background:radial-gradient(closest-side,var(--aura,rgba(255,194,71,.2)),transparent 72%);transition:background .5s}'
+   +'#floor{top:calc(50% + var(--r,150px)*.78);width:calc(var(--r,150px)*1.5);height:calc(var(--r,150px)*.2);transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}'
+   +'#c{z-index:1}';
+  document.head.appendChild(st);
+  var a=document.createElement('div'); a.id='aura'; var f=document.createElement('div'); f.id='floor';
+  stage.insertBefore(f,stage.firstChild); stage.insertBefore(a,stage.firstChild);
+})();
 
 /* ---------- state ---------- */
 var S={mode:'camp',n:3,off:1,phase:'idle',busy:false,celebrating:false,moves:0,t0:0,inspectEnd:0,touched:false,
@@ -1053,8 +1108,18 @@ var FACE={
   R:{c:0xe3342f,d:[1,0,0]}, L:{c:0xff8c1a,d:[-1,0,0]}
 };
 var COLN={U:'سفید',D:'زرد',F:'سبز',B:'آبی',R:'قرمز',L:'نارنجی'};
-var bodyGeo=new T.BoxGeometry(0.98,0.98,0.98);
 var bodyMat=new T.MeshStandardMaterial({color:0x0a0b12,roughness:0.7,metalness:0.1});
+/* a box with rounded edges: a subdivided cube whose vertices are pushed out to a rounded shape */
+function roundedBox(size,r,seg){
+  var g=new T.BoxGeometry(size,size,size,seg,seg,seg), P=g.attributes.position, N=g.attributes.normal;
+  var h=size/2, inner=h-r, v=new T.Vector3(), c=new T.Vector3();
+  for(var i=0;i<P.count;i++){
+    v.fromBufferAttribute(P,i);
+    c.set(Math.max(-inner,Math.min(inner,v.x)),Math.max(-inner,Math.min(inner,v.y)),Math.max(-inner,Math.min(inner,v.z)));
+    v.sub(c); if(v.lengthSq()>1e-9){ v.normalize(); N.setXYZ(i,v.x,v.y,v.z); v.multiplyScalar(r).add(c); P.setXYZ(i,v.x,v.y,v.z); }
+  }
+  P.needsUpdate=true; N.needsUpdate=true; return g;
+}
 function roundedSquare(size,r){
   var s=size/2,sh=new T.Shape();
   sh.moveTo(-s+r,-s); sh.lineTo(s-r,-s); sh.quadraticCurveTo(s,-s,s,-s+r);
@@ -1063,8 +1128,34 @@ function roundedSquare(size,r){
   sh.lineTo(-s,-s+r); sh.quadraticCurveTo(-s,-s,-s+r,-s);
   return new T.ShapeGeometry(sh);
 }
-var stickerGeo=roundedSquare(0.86,0.15);
-(function(){ var P=stickerGeo.attributes.position, U=stickerGeo.attributes.uv; for(var i=0;i<P.count;i++) U.setXY(i,P.getX(i)/0.86+0.5,P.getY(i)/0.86+0.5); U.needsUpdate=true; })();
+function stickerGeom(size,r){
+  var g=roundedSquare(size,r), P=g.attributes.position, U=g.attributes.uv;
+  for(var i=0;i<P.count;i++) U.setXY(i,P.getX(i)/size+0.5,P.getY(i)/size+0.5);
+  U.needsUpdate=true; return g;
+}
+/* cube shapes: body = the black piece, st = the coloured sticker; off = how far a sticker sits from the centre */
+var MODELS=[
+  {id:'std',n:'استاندارد',d:'مکعب مسابقه‌ای با لبه‌های گرد',free:true,body:{s:0.98,r:0.07},st:{s:0.86,r:0.15},off:0.492},
+  {id:'old',n:'قدیمی',d:'لبه‌های تیز و خط‌های ضخیم، مثل مکعب سال‌های دور',free:true,body:{s:0.98,r:0.012},st:{s:0.78,r:0.05},off:0.4905},
+  {id:'speed',n:'بدون برچسب',d:'رنگ کامل روی هر وجه، مثل مکعب‌های سرعتی',price:120,body:{s:0.98,r:0.03},st:{s:0.93,r:0.06},off:0.4915},
+  {id:'round',n:'حبابی',d:'قطعه‌های گرد و نرم مثل آب‌نبات',price:150,body:{s:0.98,r:0.22},st:{s:0.5,r:0.25},off:0.4905},
+  {id:'gap',n:'شناور',d:'قطعه‌ها با فاصله از هم، انگار تو هوا معلقن',price:200,body:{s:0.88,r:0.1},st:{s:0.74,r:0.13},off:0.4505}
+];
+var MODEL_BY={}; MODELS.forEach(function(m){MODEL_BY[m.id]=m;});
+var curModel=MODELS[0], bodyGeo=roundedBox(0.98,0.07,4), stickerGeo=stickerGeom(0.86,0.15), STOFF=0.492, geoCache={};
+function applyModel(id,keep){
+  var m=MODEL_BY[id]||MODELS[0], g=geoCache[m.id];
+  if(!g) g=geoCache[m.id]={body:roundedBox(m.body.s,m.body.r,4),st:stickerGeom(m.st.s,m.st.r)};
+  curModel=m; bodyGeo=g.body; stickerGeo=g.st; STOFF=m.off;
+  if(keep===false) return;
+  cubies.forEach(function(cb){
+    cb.children[0].geometry=bodyGeo;
+    cb.userData.stickers.forEach(function(st,i){
+      var mesh=cb.children[i+1]; mesh.geometry=stickerGeo; mesh.position.copy(st.dir).multiplyScalar(STOFF);
+    });
+  });
+  poke();
+}
 var stickerMat={};
 Object.keys(FACE).forEach(function(k){ stickerMat[k]=new T.MeshStandardMaterial({color:FACE[k].c,roughness:0.42,metalness:0}); });
 var slabMat=new T.MeshBasicMaterial({color:0xffc247,transparent:true,opacity:0.2,depthWrite:false});
@@ -1082,8 +1173,18 @@ var THEMES=[
    c:{U:0xf1e6cf,D:0xe0b03a,F:0x4f8a4a,B:0x2f5f9a,R:0xb23a2e,L:0xd9792b},body:0x7a5230,rough:0.85,metal:0},
   {id:'neon',n:'نئون',d:'رنگ‌های درخشان روی بدنه‌ی تاریک',price:200,ach:'l25',achName:'نیمه‌ی راه',emi:0.55,
    c:{U:0xffffff,D:0xfff200,F:0x39ff14,B:0x00b3ff,R:0xff1744,L:0xff7a00},body:0x04050a,rough:0.3,metal:0.1},
-  {id:'glass',n:'شیشه‌ای',d:'بدنه‌ی شفاف و برچسب‌های براق',price:300,ach:'sub60',achName:'زیر یک دقیقه',glass:true,
-   c:{U:0xf4f8ff,D:0xffd84a,F:0x2fd36f,B:0x3a82f0,R:0xf0483f,L:0xff9a3a},body:0xb8dcff,rough:0.12,metal:0.25}
+  {id:'glass',n:'شیشه‌ای',d:'بدنه‌ی شفاف و برچسب‌های براق',price:300,ach:'sub60',achName:'زیر یک دقیقه',glass:true,env:0.6,
+   c:{U:0xf4f8ff,D:0xffd84a,F:0x2fd36f,B:0x3a82f0,R:0xf0483f,L:0xff9a3a},body:0xb8dcff,rough:0.12,metal:0.25},
+  {id:'macaron',n:'ماکارون',d:'رنگ‌های ملایم و شیرین',price:80,glow:0xff9ecf,
+   c:{U:0xfff7f0,D:0xffe9a8,F:0xa8e6cf,B:0xa0c4ff,R:0xffadad,L:0xffd6a5},body:0x4a4560,rough:0.5,metal:0},
+  {id:'candy',n:'آب‌نبات',d:'رنگ‌های شاد روی بدنه‌ی سفید و براق',price:120,glow:0xff6fa8,env:0.5,cc:0.9,
+   c:{U:0xffffff,D:0xffe14d,F:0x3be08a,B:0x4db8ff,R:0xff4d8d,L:0xff9a3d},body:0xf7eef4,rough:0.28,metal:0},
+  {id:'ice',n:'یخی',d:'بدنه‌ی یخی و رنگ‌های سرد',price:200,glass:true,glow:0x7fd8ff,env:0.6,cc:0.3,
+   c:{U:0xffffff,D:0xbff3ff,F:0x4be0c8,B:0x4d7bff,R:0xff6f91,L:0xffc46b},body:0xd6f1ff,rough:0.1,metal:0.2},
+  {id:'metal',n:'فلزی',d:'برچسب‌های فلزی با بازتاب نور',price:250,glow:0x9fb4ff,env:1.1,cc:0.3,
+   c:{U:0xe8ecf4,D:0xf2c94c,F:0x2fbf71,B:0x3f78e0,R:0xd9453b,L:0xf08a24},body:0x1b1d27,rough:0.3,metal:0.5},
+  {id:'galaxy',n:'کهکشان',d:'رنگ‌های کیهانی روی بدنه‌ی بنفش تیره',price:300,glow:0x8a5cff,emi:0.22,env:0.35,
+   c:{U:0xe6e1ff,D:0xffd36b,F:0x20e3b2,B:0x5b6cff,R:0xff4f8b,L:0xb44dff},body:0x0c0820,rough:0.3,metal:0.15}
 ];
 var THEME_BY={}; THEMES.forEach(function(t){THEME_BY[t.id]=t;});
 function shapeTex(face,hex){
@@ -1116,6 +1217,9 @@ function applyTheme(id){
   Object.keys(FACE).forEach(function(k){
     var m=stickerMat[k], hex=t.c[k];
     m.roughness=t.rough; m.metalness=t.metal;
+    /* reflections cost a lot on weak phones, so only the shiny themes use them, and never in low quality */
+    var shiny=!set.lowq&&envTex&&t.env>0;
+    m.envMap=shiny?envTex:null; m.envMapIntensity=t.env||0;
     if(t.shapes){ var key='s'+k; if(!texCache[key]) texCache[key]=shapeTex(k,hex); m.map=texCache[key]; m.color.setHex(0xffffff); }
     else { m.map=null; m.color.setHex(hex); }
     m.emissive.setHex(t.emi?hex:0); m.emissiveIntensity=t.emi||0; m.userData.baseEmi=t.emi||0;
@@ -1125,7 +1229,10 @@ function applyTheme(id){
   if(t.wood){ if(!texCache.wood) texCache.wood=woodTex(); bodyMat.map=texCache.wood; } else bodyMat.map=null;
   bodyMat.roughness=t.wood?0.9:t.glass?0.1:0.7; bodyMat.metalness=t.glass?0.3:t.emi?0.25:0.1;
   bodyMat.transparent=!!t.glass; bodyMat.opacity=t.glass?0.26:1; bodyMat.depthWrite=!t.glass;
+  bodyMat.envMap=(!set.lowq&&envTex&&t.glass)?envTex:null; bodyMat.envMapIntensity=0.6;
   bodyMat.needsUpdate=true;
+  var ac=t.glow||({classic:0xffc247,access:0x8fb4ff,wood:0xd9a066,neon:0x39ff14,glass:0x7fb8ff})[t.id]||0xffc247;
+  stage.style.setProperty('--aura','rgba('+(ac>>16&255)+','+(ac>>8&255)+','+(ac&255)+',0.22)');
   document.documentElement.style.setProperty('--tbody','#'+('000000'+(t.glass?0x2a3b52:t.wood?0x7a5230:t.body).toString(16)).slice(-6));
   poke();
 }
@@ -1153,7 +1260,7 @@ function buildCube(n){
       var d=new T.Vector3().fromArray(FACE[f].d);
       var m=new T.Mesh(stickerGeo,stickerMat[f]);
       m.quaternion.setFromUnitVectors(up,d);
-      m.position.copy(d).multiplyScalar(0.492);
+      m.position.copy(d).multiplyScalar(STOFF);
       cb.add(m); pickables.push(m);
       cb.userData.stickers.push({dir:d,color:f});
     });
@@ -1586,6 +1693,7 @@ function starsHtml(k){ var h='<span class="st">'; for(var i=0;i<3;i++) h+='<i cl
 
 /* ---------- game flow ---------- */
 function statusFor(p){
+  if(S.mode==='daily'&&S.duel) return p==='solved'?'چالش حل شد':'چالش دوستان · بدون راهنما و برگشت';
   if(S.mode==='daily') return p==='solved'?'چالش امروز حل شد':'مکعب امروز · بدون راهنما و برگشت';
   if(S.mode==='tut') return p==='solved'?'درس تموم شد':lessonText(S.lesson);
   if(S.mode==='camp'){
@@ -1647,9 +1755,11 @@ function endUser(m){
   if(m&&S.hist.length<pl&&(S.mode==='camp'||(S.mode==='tut'&&S.lesson===1))&&!isSolved()) pulse();
   if(S.mode==='tut'){ if(!S.lessonDone&&lessonDonePred(S.lesson)) completeLesson(); }
   else if(S.phase==='solving'&&isSolved()) finishSolve();
+  persist();
 }
 function startSolve(){ S.snap=cubies.map(function(c){return {p:c.position.toArray(),q:c.quaternion.toArray()}}); S.t0=performance.now(); S.moves=0; setPhase('solving'); updateMoves(); }
 function finishSolve(){
+  dropResume();
   if(S.mode==='camp') return finishLevel();
   if(S.mode==='daily') return finishDaily();
   var t=performance.now()-S.t0;
@@ -1721,7 +1831,7 @@ function doUndo(){
   runMove(inv,120,false,function(){
     S.moves=Math.max(0,S.moves-1);
     if(S.mode==='camp') S.undos--;
-    updateMoves(); updateTools();
+    updateMoves(); updateTools(); persist();
   });
 }
 function computeHint(){
@@ -1755,7 +1865,7 @@ function doHint(){
   if(!r){ clearHint(); hintLine.textContent='راهنما فقط برای مکعب ۳×۳ کار می‌کنه.'; hintLine.hidden=false; return; }
   if(r.done){ clearHint(); hintLine.textContent='مکعب همین حالا حل شده.'; hintLine.hidden=false; return; }
   if(S.mode==='camp'&&!S.hinted){ S.hinted=true; statusEl.innerHTML=statusFor(S.phase); }
-  S.hints--; updateTools();
+  S.hints--; updateTools(); persist();
   sfx.hint(); hideTip();
   showHint(r.move,r.title,r.sub,r.extra);
 }
@@ -1772,7 +1882,7 @@ function genScramble(n){
 }
 function doScramble(){
   if(S.phase==='scrambling'||S.celebrating||S.busy) return;
-  closeAll(); hideTip();
+  closeAll(); hideTip(); dropResume('free');
   buildCube(S.n); S.moves=0; updateMoves();
   setPhase('scrambling');
   var seq=genScramble(S.n); S.lastScramble=seq;
@@ -1784,18 +1894,18 @@ function doScramble(){
 }
 function doReset(){
   if(S.phase==='scrambling'||S.busy||S.celebrating) return;
-  buildCube(S.n); S.moves=0; updateMoves(); setPhase('idle'); refreshStats();
+  dropResume('free'); buildCube(S.n); S.moves=0; updateMoves(); setPhase('idle'); refreshStats();
 }
 function setSize(n){
   if(n===S.n||S.phase==='scrambling'||S.busy||S.celebrating) return;
   document.querySelectorAll('#sizes button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.n===n))});
-  buildCube(n); S.moves=0; updateMoves(); setPhase('idle'); refreshStats();
+  dropResume('free'); buildCube(n); S.moves=0; updateMoves(); setPhase('idle'); refreshStats();
 }
 
 /* ----- campaign mode ----- */
 function startLevel(L,animate){
   if(S.phase==='scrambling'||S.busy||S.celebrating) return;
-  closeAll();
+  closeAll(); dropResume('camp');
   S.level=L;
   var lv=makeLevel(L); S.cfg=lv.cfg; S.seq=lv.seq; S.moves=0;
   S.hist=lv.seq.slice(); S.ustack=[]; S.undos=Math.max(UNDOS,Math.ceil(lv.cfg.depth/3)); S.hinted=false;
@@ -1826,6 +1936,9 @@ function renderChip(){
     var c=S.cfg;
     $('#lvNum').textContent='مرحله '+S.level;
     $('#lvInfo').innerHTML=c.n+'×'+c.n+(c.boss?' · <span class="boss">باس</span>':'');
+  } else if(S.mode==='daily'&&S.duel){
+    $('#lvNum').textContent='چالش دوستان';
+    $('#lvInfo').textContent=S.duel.n+'×'+S.duel.n+' · '+S.duel.depth+' حرکت اسکرامبل';
   } else if(S.mode==='daily'){
     $('#lvNum').textContent='چالش روزانه';
     $('#lvInfo').textContent='۳×۳ · '+dayLabel(new Date())+(streak()?' · رشته '+streak():'');
@@ -1883,18 +1996,28 @@ function streak(){
 }
 function dayCount(){ return Object.keys(daily.days).length; }
 function renderDailyHud(){
+  var bl=$('#dBest').parentNode.firstChild, sl=$('#dStreak').parentNode.firstChild, du=S.duel;
+  if(du){
+    var mine=duelBest[duelId(du)];
+    bl.nodeValue='هدف'; sl.nodeValue='رکورد تو';
+    $('#dBest').textContent=du.tm?du.tm+' · '+fmt(du.tt):'—';
+    $('#dStreak').textContent=mine?mine.m+' · '+fmt(mine.t):'—';
+    return;
+  }
+  bl.nodeValue='رکورد امروز'; sl.nodeValue='رشته';
   var b=daily.days[S.dkey||keyOf(new Date())];
   $('#dBest').textContent=b?b.m+' · '+fmt(b.t):'—';
   $('#dStreak').textContent=streak();
 }
 function startDaily(){
   if(S.phase==='scrambling'||S.busy||S.celebrating) return;
-  closeAll(); clearHint();
-  var k=keyOf(new Date()); S.dkey=k;
-  var seq=[];
+  closeAll(); clearHint(); dropResume(S.duel?'duel':'daily');
+  var du=S.duel, k=keyOf(new Date()); S.dkey=k;
+  var dn=du?du.n:3, dd=du?du.depth:22, ds=du?du.seed:k*31+7, seq=[];
+  $('#rDuelRow').hidden=true;
   for(var tries=0;tries<20;tries++){
-    seq=genSeeded(3,22,k*31+7+tries*101);
-    buildCube(3); seq.forEach(applyInstant);
+    seq=genSeeded(dn,dd,ds+tries*101);
+    buildCube(dn); seq.forEach(applyInstant);
     if(!isSolved()) break;
   }
   S.hist=[]; S.ustack=[]; S.moves=0; S.plan=null;
@@ -1902,6 +2025,8 @@ function startDaily(){
   introIn(function(){ if(S.mode==='daily'&&S.phase==='scrambling'){ setPhase('ready'); updateMoves(); } });
 }
 function finishDaily(){
+  $('#rDuelRow').hidden=!S.duel;
+  if(S.duel) return finishDuel();
   var t=performance.now()-S.t0, mv=S.moves, k=S.dkey, d=daily.days[k];
   var better=!d||mv<d.m||(mv===d.m&&t<d.t);
   if(better) daily.days[k]={m:mv,t:Math.round(t)};
@@ -1938,7 +2063,93 @@ function renderDaily(){
   $('#dayGo').textContent=tb?'تلاش دوباره برای رکورد':'شروع چالش امروز';
 }
 function openDaily(){ renderDaily(); openSheet($('#daySheet')); }
-$('#dayGo').addEventListener('click',function(){ closeAll(); if(S.mode==='daily') startDaily(); else setMode('daily'); });
+$('#dayGo').addEventListener('click',function(){ closeAll(); S.duel=null; if(S.mode==='daily') startDaily(); else setMode('daily'); });
+
+/* ----- friend challenges: a short code rebuilds the same scramble on any phone, no server ----- */
+var FKEY='cubix-duel-v1', duelBest={}, APP_LINK='';
+try{ duelBest=JSON.parse(localStorage.getItem(FKEY)||'{}')||{}; }catch(e){ duelBest={}; }
+var DEPTHS={2:[8,11,14],3:[14,22,30],4:[22,34,46]}, dsel={n:3,d:1};
+function ck(t){ var h=7; for(var i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))%36; return h.toString(36).toUpperCase(); }
+function duelId(d){ return 'CBX-'+d.n+'-'+d.depth+'-'+d.seed.toString(36).toUpperCase(); }
+function makeCode(d,m,t){
+  var t2=duelId(d)+'-'+(m|0)+'-'+Math.min(999999,Math.round(t/10));
+  return t2+'-'+ck(t2);
+}
+function parseCode(txt){
+  var t=String(txt||'').replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776})
+    .replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).toUpperCase().replace(/[\u2010-\u2015\u2212]/g,'-');
+  var m=t.match(/CBX-([234])-(\d{1,2})-([0-9A-Z]{1,6})-(\d{1,4})-(\d{1,6})-([0-9A-Z])/);
+  if(!m||ck(m[0].slice(0,-2))!==m[6]) return null;
+  var depth=+m[2]; if(depth<4||depth>60) return null;
+  return {n:+m[1],depth:depth,seed:parseInt(m[3],36),tm:+m[4],tt:+m[5]*10};
+}
+function saveDuel(){
+  var ks=Object.keys(duelBest); if(ks.length>60) delete duelBest[ks[0]];
+  try{ localStorage.setItem(FKEY,JSON.stringify(duelBest)); }catch(e){}
+}
+function startDuelWith(d){
+  closeAll(); dropResume('duel'); S.duel=d;
+  if(S.mode==='daily') startDaily(); else setMode('daily');
+}
+function duelMsg(t,c){ var m=$('#duelMsg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+function duelText(){
+  var r=S.duelOut; if(!r) return '';
+  return 'بیا رقابت کنیم! مکعب '+r.n+'×'+r.n+' رو با '+r.m+' حرکت و '+fmt(r.t)+' ثانیه حل کردم؛ می‌تونی بهتر؟\nتوی کیوبیکس: حالت روزانه ← آمار ← چالش دوستان، این کد رو بزن:\n'+r.code+(APP_LINK?'\n'+APP_LINK:'');
+}
+function finishDuel(){
+  var d=S.duel, t=performance.now()-S.t0, mv=S.moves, id=duelId(d), pb=duelBest[id];
+  var better=!pb||mv<pb.m||(mv===pb.m&&t<pb.t);
+  if(better){ duelBest[id]={m:mv,t:Math.round(t)}; saveDuel(); }
+  var bst=duelBest[id];
+  S.duelOut={n:d.n,m:bst.m,t:bst.t,code:makeCode(d,bst.m,bst.t)};
+  setCard({title:'چالش دوستان',sub:d.n+'×'+d.n,stars:0,check:true,moves:mv,time:t,n:d.n});
+  timerEl.textContent=fmt(t);
+  setPhase('solved'); timerEl.classList.add('pop');
+  celebrate(); sfx.win(); buzz([20,40,20,40,60]);
+  renderDailyHud();
+  var title='چالش حل شد', line='<b>'+mv+'</b> حرکت · زمان <b>'+fmt(t)+'</b>';
+  if(d.tm){
+    var won=mv<d.tm||(mv===d.tm&&t<d.tt);
+    title=won?'بردی!':'این دور دوستت جلوئه';
+    line+='<br>رکورد دوستت: '+d.tm+' حرکت و '+fmt(d.tt)+' ثانیه'+(won?'':'<br><span class="note">دوباره امتحان کن</span>');
+  }
+  if(!better) line+='<br>بهترین رکوردت برای این مکعب '+bst.m+' حرکت و '+fmt(bst.t)+' ثانیه‌ست.';
+  $('#resStars').className='res-stars check'; $('#resStars').textContent='✓';
+  $('#resTitle').textContent=title; $('#resLine').innerHTML=line;
+  $('#rMap').textContent='آمار'; $('#rNext').textContent='مراحل'; $('#rNext').disabled=false;
+  $('#rDuelRow').hidden=false;
+  setTimeout(function(){ if(S.mode==='daily'&&S.duel&&S.phase==='solved') openSheet($('#resSheet')); },1000);
+}
+function bindSeg(id,key,attr){
+  document.querySelectorAll('#'+id+' button').forEach(function(b){
+    b.addEventListener('click',function(){
+      dsel[key]=+b.dataset[attr];
+      document.querySelectorAll('#'+id+' button').forEach(function(o){ o.setAttribute('aria-pressed',String(o===b)); });
+    });
+  });
+}
+bindSeg('dSizes','n','n'); bindSeg('dDiff','d','d');
+$('#duelNew').addEventListener('click',function(){
+  var seed=Math.floor(Math.random()*2176782336)||1;
+  startDuelWith({n:dsel.n,depth:DEPTHS[dsel.n][dsel.d],seed:seed,tm:0,tt:0});
+});
+$('#duelGo').addEventListener('click',function(){
+  var d=parseCode($('#duelIn').value);
+  if(!d){ duelMsg('این کد معتبر نیست. کل پیام یا کد رو همون‌طور که دوستت فرستاده بچسبون.','err'); return; }
+  duelMsg(''); $('#duelIn').value=''; startDuelWith(d);
+});
+function copyText(t,ok){
+  try{ navigator.clipboard.writeText(t).then(function(){ toastQ.push('#'+ok); if(!toastBusy) nextToast(); },function(){ toastQ.push('#کپی نشد'); if(!toastBusy) nextToast(); }); }
+  catch(e){ toastQ.push('#کپی نشد'); if(!toastBusy) nextToast(); }
+}
+$('#rDuelCopy').addEventListener('click',function(){ var t=duelText(); if(t) copyText(t,'پیام کپی شد'); });
+$('#rDuelSend').addEventListener('click',function(){
+  var t=duelText(); if(!t) return;
+  var P=capPlugins();
+  if(P&&P.Share){ P.Share.share({title:'چالش کیوبیکس',text:t}).catch(function(){}); }
+  else if(navigator.share){ navigator.share({text:t}).catch(function(){}); }
+  else copyText(t,'پیام کپی شد');
+});
 
 /* ----- achievements ----- */
 var ACH=[
@@ -1998,16 +2209,18 @@ $('#btnAch').addEventListener('click',openAch);
 
 
 /* ----- coins and themes ----- */
-var WKEY='cubix-wallet-v1', wal={coins:0,owned:{},theme:'classic'};
+var WKEY='cubix-wallet-v1', wal={coins:0,owned:{},theme:'classic',model:'std'};
 (function(){
   var raw=null; try{ raw=localStorage.getItem(WKEY); }catch(e){}
   var j=null; try{ j=JSON.parse(raw||'null'); }catch(e){}
-  if(j&&typeof j==='object'){ wal={coins:Math.max(0,j.coins|0),owned:j.owned||{},theme:j.theme||'classic'}; }
+  if(j&&typeof j==='object'){ wal={coins:Math.max(0,j.coins|0),owned:j.owned||{},theme:j.theme||'classic',model:j.model||'std'}; }
   else { wal.coins=totalStars()*10+achCount()*25+(dayCount()>0?20:0); try{ localStorage.setItem(WKEY,JSON.stringify(wal)); }catch(e){} }
 })();
 function saveWal(){ try{localStorage.setItem(WKEY,JSON.stringify(wal))}catch(e){} }
 function themeOpen(t){ return !!(t.free||wal.owned[t.id]||(t.ach&&ach[t.ach])); }
 if(!THEME_BY[wal.theme]||!themeOpen(THEME_BY[wal.theme])) wal.theme='classic';
+function modelOpen(m){ return !!(m.free||wal.owned['m_'+m.id]); }
+if(!MODEL_BY[wal.model]||!modelOpen(MODEL_BY[wal.model])) wal.model='std';
 function addCoins(n,why){
   if(!(n>0)) return; wal.coins+=n; saveWal();
   toastQ.push('#+'+n+' سکه'+(why?' · '+why:'')); if(!toastBusy) nextToast();
@@ -2017,13 +2230,31 @@ function swatchHtml(t){
   ['U','F','R','L','B','D'].forEach(function(k){ o+='<i style="--c:#'+('000000'+t.c[k].toString(16)).slice(-6)+'"></i>'; });
   return o+'</span>';
 }
+/* a little 3x3 drawing of the model, using the same size and corner values as the real pieces */
+function modelIcon(m){
+  var cols=['#f4f4ee','#1db954','#e3342f','#1a64e0','#ffd60a','#ff8c1a','#e3342f','#f4f4ee','#1db954'], o='<svg class="sw6" viewBox="0 0 36 36" width="44" height="44" aria-hidden="true">';
+  for(var i=0;i<9;i++){
+    var cx=(i%3)*12+6, cy=Math.floor(i/3)*12+6, b=m.body.s*12, st=m.st.s*12;
+    o+='<rect x="'+(cx-b/2)+'" y="'+(cy-b/2)+'" width="'+b+'" height="'+b+'" rx="'+(m.body.r*12)+'" fill="#0e1020"/>'
+     +'<rect x="'+(cx-st/2)+'" y="'+(cy-st/2)+'" width="'+st+'" height="'+st+'" rx="'+(m.st.r*12)+'" fill="'+cols[i]+'"/>';
+  }
+  return o+'</svg>';
+}
 function renderThemes(){
   $('#coinTot').textContent=wal.coins;
   var h='';
+  h+='<h3 class="subh">مدل مکعب</h3>';
+  MODELS.forEach(function(m){
+    var open=modelOpen(m), sel=wal.model===m.id, act, cls='throw'+(sel?' sel':'')+(open?'':' lock');
+    if(open) act='<button class="act" data-k="m" data-id="'+m.id+'" data-a="use"'+(sel?' disabled':'')+'>'+(sel?'در حال استفاده ✓':'انتخاب')+'</button>';
+    else act='<button class="act buy" data-k="m" data-id="'+m.id+'" data-a="buy"'+(wal.coins<m.price?' disabled':'')+'>'+m.price+' سکه</button>';
+    h+='<div class="'+cls+'">'+modelIcon(m)+'<span><b>'+m.n+'</b><span class="d">'+m.d+'</span></span>'+act+'</div>';
+  });
+  h+='<h3 class="subh">رنگ‌بندی</h3>';
   THEMES.forEach(function(t){
     var open=themeOpen(t), sel=wal.theme===t.id, act, cls='throw'+(sel?' sel':'')+(open?'':' lock'), sub=t.d;
     if(open) act='<button class="act" data-id="'+t.id+'" data-a="use"'+(sel?' disabled':'')+'>'+(sel?'در حال استفاده ✓':'انتخاب')+'</button>';
-    else { act='<button class="act buy" data-id="'+t.id+'" data-a="buy"'+(wal.coins<t.price?' disabled':'')+'>'+t.price+' سکه</button>'; sub+=' · یا دستاورد «'+t.achName+'»'; }
+    else { act='<button class="act buy" data-id="'+t.id+'" data-a="buy"'+(wal.coins<t.price?' disabled':'')+'>'+t.price+' سکه</button>'; if(t.ach) sub+=' · یا دستاورد «'+t.achName+'»'; }
     h+='<div class="'+cls+'">'+swatchHtml(t)+'<span><b>'+t.n+'</b><span class="d">'+sub+'</span></span>'+act+'</div>';
   });
   $('#themeList').innerHTML=h;
@@ -2032,11 +2263,146 @@ function openThemes(){ renderThemes(); openSheet($('#themeSheet')); }
 $('#btnTheme').addEventListener('click',openThemes);
 $('#themeList').addEventListener('click',function(e){
   var b=e.target.closest('.act'); if(!b||b.disabled) return;
+  if(b.dataset.k==='m'){
+    var m=MODEL_BY[b.dataset.id]; if(!m) return;
+    if(b.dataset.a==='buy'){ if(wal.coins<m.price) return; wal.coins-=m.price; wal.owned['m_'+m.id]=1; }
+    wal.model=m.id; saveWal(); applyModel(m.id); renderThemes(); sfx.star(1); buzz(12);
+    if(b.dataset.a==='buy') burst(0.7);
+    return;
+  }
   var t=THEME_BY[b.dataset.id]; if(!t) return;
   if(b.dataset.a==='buy'){ if(wal.coins<t.price) return; wal.coins-=t.price; wal.owned[t.id]=1; }
   wal.theme=t.id; saveWal(); applyTheme(t.id); renderThemes(); sfx.star(1); buzz(12);
   if(b.dataset.a==='buy') burst(0.7);
 });
+
+/* ---------- shop: real-money purchases through Google Play ---------- */
+/* Prices are never written here: they come from the store, so they always match what Google Play will charge. */
+var SHOP=[
+  {id:'coins_150',kind:'coins',coins:150,n:'کیسه‌ی کوچک',d:'۱۵۰ سکه'},
+  {id:'coins_550',kind:'coins',coins:550,n:'کیسه‌ی متوسط',d:'۵۵۰ سکه',tag:'پرفروش'},
+  {id:'coins_1400',kind:'coins',coins:1400,n:'کیسه‌ی بزرگ',d:'۱۴۰۰ سکه',tag:'به‌صرفه‌ترین'},
+  {id:'unlock_all',kind:'bundle',n:'همه‌ی ظاهرها',d:'همه‌ی مدل‌ها و رنگ‌بندی‌ها برای همیشه، بدون خرج سکه'}
+];
+var SHOP_BY={}; SHOP.forEach(function(p){SHOP_BY[p.id]=p;});
+var IKEY='cubix-iap-v1', iapDone={}, Pay={prices:{},loaded:false,ok:null,busy:false,syncing:false,mock:false};
+try{ iapDone=(JSON.parse(localStorage.getItem(IKEY)||'{}')||{}).done||{}; }catch(e){ iapDone={}; }
+function saveIap(){ var ks=Object.keys(iapDone); if(ks.length>200) delete iapDone[ks[0]]; try{ localStorage.setItem(IKEY,JSON.stringify({done:iapDone})); }catch(e){} }
+/* a stand-in store for testing in a browser: only active when the page address ends in #mockpay */
+var mockStore={
+  isBillingSupported:function(){ return Promise.resolve({isBillingSupported:true}); },
+  getProducts:function(o){ return Promise.resolve({products:o.productIdentifiers.map(function(id){ return {identifier:id,title:id,priceString:'قیمت آزمایشی'}; })}); },
+  purchaseProduct:function(o){ return new Promise(function(ok){ setTimeout(function(){
+    var tx={productIdentifier:o.productIdentifier,orderId:'MOCK.'+Date.now()+'.'+Math.floor(Math.random()*1e6),purchaseToken:'mock-'+Date.now(),purchaseState:'1',isAcknowledged:!o.isConsumable};
+    if(o.productIdentifier==='unlock_all'){ try{ localStorage.setItem('cubix-mockbought',JSON.stringify([tx])); }catch(e){} }
+    ok(tx); },300); }); },
+  consumePurchase:function(){ return Promise.resolve(); },
+  getPurchases:function(){ var l=[]; try{ l=JSON.parse(localStorage.getItem('cubix-mockbought')||'[]'); }catch(e){} return Promise.resolve({purchases:l}); }
+};
+function payPlugin(){
+  var C=window.Capacitor, P=capPlugins();
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.NativePurchases) return P.NativePurchases;
+  if(location.hash.indexOf('mockpay')>=0){ Pay.mock=true; return mockStore; }
+  return null;
+}
+function isPaid(tx){ var st=tx&&tx.purchaseState; return st==null||String(st)==='1'||String(st)==='PURCHASED'; }
+function unlockAll(){
+  THEMES.forEach(function(t){ wal.owned[t.id]=1; });
+  MODELS.forEach(function(m){ wal.owned['m_'+m.id]=1; });
+  saveWal();
+}
+/* give the player what they paid for, once per Google Play order: the ledger makes repeats harmless */
+function iapGrant(prod,tx){
+  var oid=tx&&(tx.orderId||tx.transactionId||tx.purchaseToken);
+  if(prod.kind==='coins'){
+    if(oid&&iapDone[oid]) return false;
+    addCoins(prod.coins,'خرید');
+    if(oid){ iapDone[oid]=Date.now(); saveIap(); }
+    return true;
+  }
+  var had=!!wal.owned.unlock_all_flag; unlockAll(); wal.owned.unlock_all_flag=1; saveWal();
+  if(!had){ toastQ.push('#همه‌ی ظاهرها باز شد'); if(!toastBusy) nextToast(); }
+  return !had;
+}
+function iapConsume(pl,tx){
+  if(!tx||!tx.purchaseToken||!pl.consumePurchase) return Promise.resolve();
+  return pl.consumePurchase({purchaseToken:tx.purchaseToken}).catch(function(){});
+}
+function shopMsg(t,c){ var m=$('#shopMsg'); m.textContent=t; m.className='msg'+(c?' '+c:''); }
+function renderShop(){
+  $('#shopCoins').textContent=wal.coins;
+  var h='';
+  SHOP.forEach(function(p){
+    var pr=Pay.prices[p.id], done=p.kind==='bundle'&&wal.owned.unlock_all_flag, label, dis=false;
+    if(done){ label='خریداری‌شده ✓'; dis=true; }
+    else if(pr) label=pr; else { label=Pay.loaded?'در دسترس نیست':'…'; dis=true; }
+    if(Pay.busy) dis=true;
+    h+='<div class="throw"><span class="coinic" aria-hidden="true">'+(p.kind==='coins'?'🪙':'🎁')+'</span><span><b>'+p.n+(p.tag?'<span class="tagc">'+p.tag+'</span>':'')+'</b><span class="d">'+p.d+'</span></span>'
+      +'<button class="act buy" data-id="'+p.id+'"'+(dis?' disabled':'')+'>'+label+'</button></div>';
+  });
+  $('#shopList').innerHTML=h;
+}
+function payLoad(){
+  var pl=payPlugin();
+  if(!pl){ Pay.loaded=true; Pay.ok=false; renderShop(); shopMsg('خرید درون‌برنامه فقط توی نسخه‌ی نصب‌شده از گوگل‌پلی کار می‌کنه.','err'); return Promise.resolve(); }
+  shopMsg(Pay.mock?'حالت آزمایشی: پرداخت واقعی انجام نمی‌شه.':'');
+  return pl.isBillingSupported().then(function(r){
+    Pay.ok=!!(r&&r.isBillingSupported);
+    if(!Pay.ok) throw new Error('unsupported');
+    return pl.getProducts({productIdentifiers:SHOP.map(function(p){return p.id}),productType:'inapp'});
+  }).then(function(r){
+    (r.products||[]).forEach(function(x){ Pay.prices[x.identifier]=x.priceString; });
+    Pay.loaded=true;
+    if(!Object.keys(Pay.prices).length) shopMsg('هنوز محصولی برای فروش آماده نیست. چند دقیقه‌ی دیگه دوباره سر بزن.','err');
+  }).catch(function(){
+    Pay.loaded=true; if(Pay.ok===false||Pay.ok===null) shopMsg('گوگل‌پلی روی این دستگاه در دسترس نیست یا اتصال برقرار نشد.','err');
+  }).then(renderShop);
+}
+/* picks up purchases Google has but this phone never finished (a crash, a lost connection) and restores the unlock-all pack */
+function paySync(){
+  var pl=payPlugin();
+  if(!pl||Pay.syncing||!pl.getPurchases) return Promise.resolve(0);
+  Pay.syncing=true; var n=0;
+  return pl.getPurchases({productType:'inapp'}).then(function(r){
+    var jobs=(r.purchases||[]).map(function(tx){
+      var prod=SHOP_BY[tx.productIdentifier];
+      if(!prod||!isPaid(tx)) return null;
+      if(iapGrant(prod,tx)) n++;
+      return prod.kind==='coins'?iapConsume(pl,tx):null;
+    });
+    return Promise.all(jobs);
+  }).catch(function(){}).then(function(){ Pay.syncing=false; return n; });
+}
+function payBuy(id){
+  var prod=SHOP_BY[id], pl=payPlugin();
+  if(!prod||!pl||Pay.busy) return;
+  Pay.busy=true; shopMsg('در حال اتصال به فروشگاه…'); renderShop();
+  var coins=prod.kind==='coins';
+  /* coin packs are consumed only after the coins are saved, so a pack can be bought again and a crash never loses one */
+  pl.purchaseProduct({productIdentifier:id,productType:'inapp',quantity:1,isConsumable:coins,autoAcknowledgePurchases:!coins}).then(function(tx){
+    if(!isPaid(tx)){ var e=new Error('pending'); e.pending=true; throw e; }
+    iapGrant(prod,tx);
+    return coins?iapConsume(pl,tx):null;
+  }).then(function(){
+    shopMsg('خرید انجام شد. ممنون! 🎉','ok'); sfx.win(); burst(0.9); buzz([20,40,20]);
+  }).catch(function(err){
+    var m=String(err&&err.message||err||'').toLowerCase(), code=String(err&&err.code||'');
+    if(err&&err.pending||code==='PURCHASE_PENDING'||m.indexOf('pending')>=0) shopMsg('پرداخت هنوز تأیید نشده. بعد از تأیید، سکه‌ها خودکار اضافه می‌شن.');
+    else if(m.indexOf('cancel')>=0) shopMsg('');
+    else{ shopMsg('خرید کامل نشد. اگه پولی کم شده، «بازیابی خریدها» رو بزن.','err'); paySync().then(renderShop); }
+  }).then(function(){ Pay.busy=false; renderShop(); });
+}
+function openShop(){
+  closeAll(); renderShop(); openSheet($('#shopSheet'));
+  payLoad().then(paySync).then(function(n){ if(n) shopMsg('خریدهای قبلیت ثبت شد.','ok'); renderShop(); });
+}
+$('#openShop').addEventListener('click',openShop);
+$('#shopList').addEventListener('click',function(e){ var b=e.target.closest('.act'); if(b&&!b.disabled) payBuy(b.dataset.id); });
+$('#shopRestore').addEventListener('click',function(){
+  shopMsg('در حال بررسی خریدها…');
+  paySync().then(function(n){ shopMsg(n?'خریدهات بازیابی شد.':'خرید ثبت‌نشده‌ای پیدا نشد.',n?'ok':''); renderShop(); });
+});
+setTimeout(function(){ paySync(); },2500);
 
 /* ---------- illustrations: SVG drawn from a small model of the cube ---------- */
 var COLHEX={U:'#f4f4ee',D:'#ffd60a',F:'#1db954',B:'#1a64e0',R:'#e3342f',L:'#ff8c1a'};
@@ -2307,12 +2673,14 @@ function applyModeUI(){
   $('#sizes').hidden=m!=='free'; $('#lvl').hidden=m==='free';
   $('#miniFree').hidden=m!=='free'; $('#miniCamp').hidden=m!=='camp'; $('#miniDaily').hidden=m!=='daily';
   timerEl.hidden=m==='tut'; $('#btnBook').hidden=m!=='tut';
+  $('#rDuelRow').hidden=true;
   document.querySelectorAll('#modes button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.m===m))});
   $('#btnL').textContent=m==='free'?'ریست':m==='camp'?'نقشه':m==='daily'?'آمار':'درس‌ها';
   $('#btnC').textContent=m==='free'?'اسکرامبل':'شروع دوباره';
   $('#btnR').textContent=m==='free'?'رکوردها':m==='camp'?'مرحله بعد':m==='daily'?'دستاوردها':'درس بعد';
 }
 function enterMode(){
+  if(restore()) return;
   if(S.mode==='camp') startLevel(S.level,false);
   else if(S.mode==='tut') startLesson(S.lesson);
   else if(S.mode==='daily') startDaily();
@@ -2323,7 +2691,7 @@ function enterMode(){
 }
 function setMode(m){
   if(m===S.mode||S.phase==='scrambling'||S.busy||S.celebrating) return;
-  closeAll(); clearHint(); S.mode=m; set.mode=m; saveSet(); applyModeUI(); enterMode();
+  closeAll(); clearHint(); if(S.mode==='daily'&&m!=='daily') S.duel=null; S.mode=m; set.mode=m; saveSet(); applyModeUI(); enterMode();
 }
 
 /* ---------- free-mode records ---------- */
@@ -2342,6 +2710,61 @@ function refreshStats(){
   var a=list(S.n);
   $('#sBest').textContent=f(best(a)); $('#sAo5').textContent=f(avgOf(a,5));
 }
+
+/* ---------- resume an unfinished solve ---------- */
+var RKEY='cubix-resume-v1', hiddenAt=0, exitAt=0;
+function readSlots(){ try{ return JSON.parse(localStorage.getItem(RKEY)||'{}')||{}; }catch(e){ return {}; } }
+function writeSlots(o){ try{ localStorage.setItem(RKEY,JSON.stringify(o)); }catch(e){} }
+function slotKey(){ return S.mode==='daily'&&S.duel?'duel':S.mode; }
+function dropResume(m){ var o=readSlots(); delete o[m||slotKey()]; writeSlots(o); }
+/* call only while every cubie is back in cubeGroup (no layer open) */
+function persist(){
+  if(S.mode==='tut'||S.phase!=='solving') return;
+  var el=(hiddenAt||performance.now())-S.t0, o=readSlots();
+  o[slotKey()]={ts:Date.now(),duel:S.duel||null,n:S.n,level:S.level,dkey:S.dkey,moves:S.moves,undos:S.undos,hints:S.hints,hinted:S.hinted,
+    hist:S.hist,ustack:S.ustack,snap:S.snap,el:el,start:Date.now()-el,
+    cubes:cubies.map(function(c){return {p:c.position.toArray(),q:c.quaternion.toArray()}})};
+  writeSlots(o);
+}
+function restore(){
+  var m=S.mode, key=m, o=readSlots(), r=o[m];
+  if(m==='daily'){
+    var a=o.daily, b=o.duel;
+    if(S.duel) r=null;
+    else if(b&&(!a||(b.ts||0)>(a.ts||0))){ r=b; key='duel'; }
+    else r=a;
+  }
+  if(!r) return false;
+  try{
+    if(key==='daily'&&r.dkey!==keyOf(new Date())){ dropResume(key); return false; }
+    if(key==='duel'&&!(r.duel&&r.duel.n)) throw new Error('duel');
+    var lv=m==='camp'?makeLevel(r.level):null, n=m==='camp'?lv.cfg.n:r.n;
+    closeAll(); buildCube(n);
+    if(!r.cubes||r.cubes.length!==cubies.length) throw new Error('size');
+    cubies.forEach(function(c,i){ c.position.fromArray(r.cubes[i].p); c.quaternion.fromArray(r.cubes[i].q); });
+    if(m==='camp'){ S.level=r.level; S.cfg=lv.cfg; S.seq=lv.seq; renderLvl(); }
+    if(m==='daily'){ S.duel=key==='duel'?r.duel:null; S.dkey=r.dkey; renderChip(); renderDailyHud(); }
+    if(m==='free'){
+      document.querySelectorAll('#sizes button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.n===n))});
+      refreshStats();
+    }
+    S.moves=r.moves; S.undos=r.undos; S.hints=r.hints; S.hinted=r.hinted;
+    S.hist=r.hist; S.ustack=r.ustack; S.snap=r.snap;
+    /* campaign time pauses while the app is closed; free and daily are records, so their clock keeps running */
+    S.t0=performance.now()-(m==='camp'?r.el:Date.now()-r.start);
+    setPhase('solving'); updateMoves(); poke();
+    return true;
+  }catch(e){ dropResume(key); return false; }
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){
+    hiddenAt=performance.now();
+    var o=readSlots(); if(S.mode==='camp'&&S.phase==='solving'&&o.camp){ o.camp.el=hiddenAt-S.t0; writeSlots(o); }
+  } else if(hiddenAt){
+    if(S.mode==='camp'&&S.phase==='solving') S.t0+=performance.now()-hiddenAt;
+    hiddenAt=0;
+  }
+});
 
 /* ---------- sheets ---------- */
 var scrim=$('#scrim'),wipeBtn=$('#wipe'),wipeTimer=0,wipeAllBtn=$('#wipeAll'),wipeAllTimer=0;
@@ -2429,7 +2852,7 @@ function resetWipeAll(){ clearTimeout(wipeAllTimer); wipeAllBtn.classList.remove
 $('#btnSet').addEventListener('click',function(){ renderSettings(); openSheet($('#setSheet')); });
 $('#swFx').addEventListener('click',function(){ set.fx=!set.fx; saveSet(); renderSettings(); });
 $('#swSound').addEventListener('click',function(){ set.sound=!set.sound; saveSet(); renderSettings(); if(set.sound) clickSound(0.6); });
-$('#swLow').addEventListener('click',function(){ set.lowq=!set.lowq; ema=16; slow=0; saveSet(); renderSettings(); fitCamera(); });
+$('#swLow').addEventListener('click',function(){ set.lowq=!set.lowq; ema=16; slow=0; saveSet(); renderSettings(); fitCamera(); applyTheme(wal.theme); });
 var BKEYS=['cubix-campaign-v1','cubix-tutorial-v1','cubix-records-v1','cubix-daily-v1','cubix-ach-v1','cubix-settings-v1','cubix-wallet-v1'];
 function makeBackup(){
   var o={}; BKEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v!==null) o[k]=v; }catch(e){} });
@@ -2463,7 +2886,7 @@ $('#bkRestore').addEventListener('click',function(){
     restoreTimer=setTimeout(function(){ restoreArm=false; btn.textContent='بازیابی از کد'; },4000); return;
   }
   clearTimeout(restoreTimer);
-  try{ Object.keys(data).forEach(function(k){ localStorage.setItem(k,data[k]); }); }
+  try{ Object.keys(data).forEach(function(k){ localStorage.setItem(k,data[k]); }); localStorage.removeItem(RKEY); }
   catch(e){ bkMsg('ذخیره‌سازی مرورگر اجازه نمی‌ده.','err'); return; }
   bkMsg('بازیابی شد. در حال بارگذاری دوباره…','ok');
   setTimeout(function(){ try{ location.reload(); }catch(e){} },400);
@@ -2474,7 +2897,7 @@ wipeAllBtn.addEventListener('click',function(){
     wipeAllBtn.classList.add('arm'); wipeAllBtn.textContent='مطمئنی؟ دوباره بزن تا پاک بشه';
     wipeAllTimer=setTimeout(resetWipeAll,3500); return;
   }
-  prog={stars:{},best:{}}; tdone={}; saveProg(); saveT(); S.level=1; S.lesson=1; resetWipeAll(); closeAll();
+  prog={stars:{},best:{}}; tdone={}; saveProg(); saveT(); dropResume('camp'); S.level=1; S.lesson=1; resetWipeAll(); closeAll();
   if(S.mode!=='free') enterMode();
 });
 
@@ -2486,7 +2909,9 @@ try{
   var CP=window.Capacitor&&window.Capacitor.Plugins;
   if(CP&&CP.App&&CP.App.addListener) CP.App.addListener('backButton',function(){
     if(S.replaying){ S.replayStop=true; return; }
-    if(document.querySelector('.sheet.open')) closeAll(); else CP.App.exitApp();
+    if(document.querySelector('.sheet.open')){ closeAll(); return; }
+    if(Date.now()-exitAt<2500){ CP.App.exitApp(); return; }
+    exitAt=Date.now(); toastQ.unshift('#برای خروج دوباره دکمه‌ی برگشت رو بزن'); if(!toastBusy) nextToast();
   });
 }catch(e){}
 
@@ -2518,6 +2943,7 @@ function fitCamera(){
   VW=w; VH=h; poke();
   renderer.setPixelRatio(dpr());
   renderer.setSize(w,h,false);
+  stage.style.setProperty('--r',(Math.min(w,h)/2)+'px');
   camera.aspect=w/h; camera.updateProjectionMatrix();
 }
 function placeCamera(){
@@ -2656,7 +3082,7 @@ function frame(now){
     var dt=now-lastRender; lastRender=now;
     if(dt<120){
       ema=0.92*ema+0.08*dt;
-      if(!set.lowq&&(window.devicePixelRatio||1)>1.2&&ema>34){ if(++slow>150){ set.lowq=true; saveSet(); fitCamera(); } } else slow=0;
+      if(!set.lowq&&(window.devicePixelRatio||1)>1.2&&ema>34){ if(++slow>150){ set.lowq=true; saveSet(); fitCamera(); applyTheme(wal.theme); } } else slow=0;
     }
   } else lastRender=0;
   updateTimer(now);
@@ -2666,7 +3092,7 @@ function frame(now){
 S.level=firstOpen(); S.lesson=firstUndone();
 S.mode=(set.mode==='tut'||set.mode==='camp'||set.mode==='daily'||set.mode==='free')?set.mode:(tutCount()===0&&totalStars()===0?'tut':'camp');
 checkAch(true);
-applyTheme(wal.theme);
+applyModel(wal.model,false); applyTheme(wal.theme);
 applyModeUI();
 enterMode();
 fitCamera();
