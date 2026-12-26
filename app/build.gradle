@@ -1,0 +1,101 @@
+apply plugin: 'com.android.application'
+
+// Release signing: reads android/keystore.properties (never commit it). See README.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) { keystoreProps.load(new FileInputStream(keystoreFile)) }
+
+// Each store has its own public key (from its developer panel). Pass it as a Gradle property or an environment
+// variable (BAZAAR_RSA_KEY / MYKET_RSA_KEY); it is used to check the signature of every purchase.
+def storeKey = { String name -> (project.findProperty(name) ?: System.getenv(name) ?: '').toString().replaceAll('\\s', '') }
+
+android {
+    namespace = "app.cubix.game"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "app.cubix.game"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode (project.findProperty('vc') ?: 1).toString().toInteger()
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures {
+        aidl true
+    }
+    // One build per store. The two APKs differ only in which store app they talk to for payments.
+    flavorDimensions 'store'
+    productFlavors {
+        bazaar {
+            dimension 'store'
+            manifestPlaceholders = [
+                storeId        : 'bazaar',
+                storePackage   : 'com.farsitel.bazaar',
+                storeBind      : 'ir.cafebazaar.pardakht.InAppBillingService.BIND',
+                storePermission: 'com.farsitel.bazaar.permission.PAY_THROUGH_BAZAAR',
+                storeKey       : storeKey('BAZAAR_RSA_KEY')
+            ]
+        }
+        myket {
+            dimension 'store'
+            manifestPlaceholders = [
+                storeId        : 'myket',
+                storePackage   : 'ir.mservices.market',
+                storeBind      : 'ir.mservices.market.InAppBillingService.BIND',
+                storePermission: 'ir.mservices.market.BILLING',
+                storeKey       : storeKey('MYKET_RSA_KEY')
+            ]
+        }
+    }
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keystoreFile.exists()) { signingConfig signingConfigs.release }
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
