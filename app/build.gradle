@@ -8,17 +8,18 @@ if (keystoreFile.exists()) { keystoreProps.load(new FileInputStream(keystoreFile
 // Each store has its own public key (from its developer panel). Pass it as a Gradle property or an environment
 // variable (BAZAAR_RSA_KEY / MYKET_RSA_KEY); it is used to check the signature of every purchase.
 def storeKey = { String name -> (project.findProperty(name) ?: System.getenv(name) ?: '').toString().replaceAll('\\s', '') }
-
+def rawVersionCode = project.findProperty('vc')?.toString()?.trim()
+def appVersionCode = (rawVersionCode && rawVersionCode != 'null') ? rawVersionCode.toInteger() : 1
 android {
     namespace = "app.cubix.game"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.cubix.game"
-        minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (project.findProperty('vc') ?: 1).toString().toInteger()
-        versionName "1.0.0"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    applicationId "app.cubix.game"
+    minSdkVersion rootProject.ext.minSdkVersion
+    targetSdkVersion rootProject.ext.targetSdkVersion
+    versionCode appVersionCode
+    versionName "1.0.0"
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
