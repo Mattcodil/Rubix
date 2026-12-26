@@ -1,15 +1,15 @@
 # متن‌های آماده برای استورها
 
 ## نام برنامه
-- فارسی: کیوبیکس – روبیک سه‌بعدی
-- English: Cubix – 3D Rubik's Cube
+- فارسی: کیوبیکس – مکعب سه‌بعدی
+- English: Cubix – 3D Cube Puzzle
 
 ## توضیح کوتاه (حداکثر ۸۰ کاراکتر)
-- فارسی: روبیک سه‌بعدی با آموزش گام‌به‌گام، ۵۰ مرحله و چالش روزانه
-- English: 3D Rubik's cube with a step-by-step tutorial, 50 levels and daily challenges
+- فارسی: مکعب سه‌بعدی با آموزش گام‌به‌گام، ۵۰ مرحله و چالش روزانه
+- English: 3D puzzle cube with a step-by-step tutorial, 50 levels and daily challenges
 
 ## توضیح کامل (فارسی)
-کیوبیکس یه بازی روبیک سه‌بعدی روان و بدون تبلیغه که از اولین چرخش تا حل کامل همراهته.
+کیوبیکس یه بازی مکعب سه‌بعدی روان و بدون تبلیغه که از اولین چرخش تا حل کامل همراهته.
 
 هیچی بلد نیستی؟ مشکلی نیست!
 • آموزش گام‌به‌گام: هشت درس تعاملی که از چرخوندن لایه‌ها شروع می‌شه و به حل کامل مکعب می‌رسه
@@ -33,7 +33,7 @@
 • کاملاً آفلاین، بدون تبلیغ و بدون جمع‌آوری اطلاعات
 
 ## Full description (English)
-Cubix is a smooth, ad-free 3D Rubik's cube game that takes you from your first turn to a full solve.
+Cubix is a smooth, ad-free 3D cube puzzle game that takes you from your first turn to a full solve.
 
 New to cubing? Start here
 • Step-by-step tutorial: eight interactive lessons from turning a layer to a complete solve
@@ -57,8 +57,8 @@ More
 • Fully offline, no ads, no data collection
 
 ## کلمات کلیدی
-روبیک، مکعب روبیک، حل روبیک، آموزش روبیک، پازل، بازی فکری، سه‌بعدی، اسپیدکیوب
-rubik, cube, puzzle, speedcubing, 3d, brain game
+مکعب، حل مکعب، آموزش مکعب، پازل، بازی فکری، سه‌بعدی، اسپیدکیوب
+cube, puzzle, speedcubing, 3d, brain game
 
 ## دسته‌بندی و رده‌ی سنی (پیشنهاد)
 - دسته: بازی › پازل (Game › Puzzle)

@@ -30,12 +30,17 @@ jobs:
           else
             echo "No keystore secrets: release files will be unsigned."
           fi
-      - name: Build APK and AAB
+      - name: Build the Bazaar and Myket APKs
         working-directory: android
-        run: ./gradlew assembleRelease bundleRelease -Pvc=${{ github.event.inputs.version_code }}
+        env:
+          BAZAAR_RSA_KEY: ${{ secrets.BAZAAR_RSA_KEY }}
+          MYKET_RSA_KEY: ${{ secrets.MYKET_RSA_KEY }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleBazaarRelease assembleMyketRelease -Pvc=${{ github.event.inputs.version_code }}
       - uses: actions/upload-artifact@v4
         with:
           name: cubix-android
           path: |
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/bazaar/release/*.apk
+            android/app/build/outputs/apk/myket/release/*.apk
