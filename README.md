@@ -30,9 +30,12 @@ python3 set_app_id.py com.yourname.cubix
 ```
 npm install
 npx cap sync android
-npm run apk:debug        # فایل تست: android/app/build/outputs/apk/debug/app-debug.apk
+npm run apk:bazaar:debug   # فایل تست نسخه‌ی بازار: android/app/build/outputs/apk/bazaar/debug/
+npm run apk:myket:debug    # فایل تست نسخه‌ی مایکت
 ```
-فایل debug را با `adb install` یا انتقال مستقیم روی گوشی نصب و تست کن (چک‌لیست پایین).
+**ساخت بدون نصب ابزار:** در گیت‌هاب، تب Actions ← «Build Android (test APKs)» ← Run workflow؛ بعد از پایان (حدود ۱۰ تا ۲۰ دقیقه) از پایین صفحه‌ی اجرا فایل `cubix-test-apks` را بگیر و داخلش دو APK هست (بازار و مایکت).
+
+هر استور یک APK جدا دارد (فقط پرداخت درون‌برنامه فرق می‌کند). فایل debug را با `adb install` یا انتقال مستقیم روی گوشی نصب و تست کن (چک‌لیست پایین). برای تست خرید، برنامه‌ی همان استور باید نصب باشد؛ راه‌اندازی کلیدها و محصول‌ها در `docs/iap-setup.md` است.
 
 ## کلید امضا (فقط یک‌بار)
 ```
@@ -43,18 +46,18 @@ cp android/keystore.properties.example android/keystore.properties   # و رمز
 
 ## ساخت نسخه‌ی انتشار
 ```
-npm run apk:release      # APK امضاشده → بازار و مایکت و نصب مستقیم
-npm run aab:release      # AAB → گوگل‌پلی
+BAZAAR_RSA_KEY=... npm run apk:bazaar   # APK امضاشده برای کافه‌بازار
+MYKET_RSA_KEY=...  npm run apk:myket    # APK امضاشده برای مایکت
 ```
-خروجی‌ها: `android/app/build/outputs/apk/release/` و `android/app/build/outputs/bundle/release/`.
-برای هر آپلود جدید، شماره‌ی نسخه را بالا ببر: `cd android && ./gradlew bundleRelease -Pvc=2`
+خروجی‌ها: `android/app/build/outputs/apk/bazaar/release/` و `.../myket/release/`. کلید عمومی (RSA) هر استور را از پنل توسعه‌دهنده‌اش می‌گیری؛ بدون آن، امضای خریدها چک نمی‌شود (در `docs/iap-setup.md` توضیح داده شده).
+برای هر آپلود جدید، شماره‌ی نسخه را بالا ببر: `cd android && ./gradlew assembleBazaarRelease assembleMyketRelease -Pvc=2`
 
 ## بدون Android Studio: ساخت در GitHub
-۱. پوشه را در یک مخزن خصوصی GitHub بگذار. ۲. در Settings › Secrets این‌ها را بساز: `KEYSTORE_BASE64` (خروجی `base64 -w0 cubix-release.jks`)، `KEYSTORE_PASSWORD`، `KEY_ALIAS`، `KEY_PASSWORD`. ۳. از تب Actions گزینه‌ی «Build Android» را با شماره‌ی نسخه اجرا کن و خروجی را از Artifacts بردار.
+۱. پوشه را در یک مخزن خصوصی GitHub بگذار. ۲. در Settings › Secrets این‌ها را بساز: `KEYSTORE_BASE64` (خروجی `base64 -w0 cubix-release.jks`)، `KEYSTORE_PASSWORD`، `KEY_ALIAS`، `KEY_PASSWORD`. ۳. دو Secret دیگر برای کلید عمومی استورها: `BAZAAR_RSA_KEY` و `MYKET_RSA_KEY`. ۴. از تب Actions گزینه‌ی «Build Android» را با شماره‌ی نسخه اجرا کن و دو APK (بازار و مایکت) را از Artifacts بردار.
 
 ## انتشار
-- **گوگل‌پلی:** AAB را در Play Console آپلود کن. از تاریخ ۳۱ آگوست ۲۰۲۶ برنامه‌ها باید target روی API 36 داشته باشند (این پروژه دارد). حساب توسعه‌دهنده، تایید هویت و شرایط کشورها را از صفحه‌ی رسمی [Play Console](https://support.google.com/googleplay/android-developer/answer/9306917) بررسی کن؛ ممکن است برای کاربران ایران ثبت‌نام ممکن نباشد.
-- **کافه‌بازار و مایکت:** هرکدام پنل توسعه‌دهنده‌ی خودشان را دارند. APK امضاشده را آماده کن و فرمت پذیرفته‌شده (APK یا AAB)، مدارک و رده‌بندی را از راهنمای همان پنل چک کن. متن‌ها و گرافیک‌ها آماده‌اند.
+- **گوگل‌پلی:** این پروژه فعلاً برای گوگل‌پلی ساخته نمی‌شود، چون پرداختش با بازار و مایکت فرق دارد.
+- **کافه‌بازار و مایکت:** هرکدام پنل توسعه‌دهنده‌ی خودشان را دارند. هر استور APK خودش را می‌گیرد (`apk:bazaar` و `apk:myket`). مدارک، رده‌بندی و شرایط فعلی را از راهنمای همان پنل چک کن. متن‌ها و گرافیک‌ها آماده‌اند.
 - گوگل در حال اجرای «تایید توسعه‌دهنده‌ی اندروید» (Android developer verification) است؛ جزئیات و زمان‌بندی کشورها: [developer.android.com/developer-verification](https://developer.android.com/developer-verification).
 
 ## چک‌لیست تست روی گوشی واقعی
