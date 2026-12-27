@@ -1,0 +1,31 @@
+{
+  "name": "cubix-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cubix - 3D Rubik's cube game (Persian). Capacitor wrapper.",
+  "scripts": {
+    "icons": "capacitor-assets generate --android",
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "apk:bazaar:debug": "cd android && ./gradlew assembleBazaarDebug",
+    "apk:myket:debug": "cd android && ./gradlew assembleMyketDebug",
+    "apk:bazaar": "cd android && ./gradlew assembleBazaarRelease",
+    "apk:myket": "cd android && ./gradlew assembleMyketRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/local-notifications": "^8.3.2",
+    "@capacitor/share": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

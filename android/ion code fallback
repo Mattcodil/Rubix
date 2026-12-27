@@ -1,0 +1,31 @@
+warning: in the working copy of 'app/build.gradle', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/app/build.gradle b/app/build.gradle[m
+[1mindex 24c0085..b7907c3 100644[m
+[1m--- a/app/build.gradle[m
+[1m+++ b/app/build.gradle[m
+[36m@@ -8,17 +8,18 @@[m [mif (keystoreFile.exists()) { keystoreProps.load(new FileInputStream(keystoreFile[m
+ // Each store has its own public key (from its developer panel). Pass it as a Gradle property or an environment[m
+ // variable (BAZAAR_RSA_KEY / MYKET_RSA_KEY); it is used to check the signature of every purchase.[m
+ def storeKey = { String name -> (project.findProperty(name) ?: System.getenv(name) ?: '').toString().replaceAll('\\s', '') }[m
+[31m-[m
+[32m+[m[32mdef rawVersionCode = project.findProperty('vc')?.toString()?.trim()[m
+[32m+[m[32mdef appVersionCode = (rawVersionCode && rawVersionCode != 'null') ? rawVersionCode.toInteger() : 1[m
+ android {[m
+     namespace = "app.cubix.game"[m
+     compileSdk = rootProject.ext.compileSdkVersion[m
+     defaultConfig {[m
+[31m-        applicationId "app.cubix.game"[m
+[31m-        minSdkVersion rootProject.ext.minSdkVersion[m
+[31m-        targetSdkVersion rootProject.ext.targetSdkVersion[m
+[31m-        versionCode (project.findProperty('vc') ?: 1).toString().toInteger()[m
+[31m-        versionName "1.0.0"[m
+[31m-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"[m
+[32m+[m[32m    applicationId "app.cubix.game"[m
+[32m+[m[32m    minSdkVersion rootProject.ext.minSdkVersion[m
+[32m+[m[32m    targetSdkVersion rootProject.ext.targetSdkVersion[m
+[32m+[m[32m    versionCode appVersionCode[m
+[32m+[m[32m    versionName "1.0.0"[m
+[32m+[m[32m    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"[m
+         aaptOptions {[m
+              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.[m
+              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61[m

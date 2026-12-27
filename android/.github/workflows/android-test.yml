@@ -1,0 +1,46 @@
+name: Build Android (test APKs)
+# Builds installable test APKs for Cafe Bazaar and Myket. No secrets needed: they are signed with the debug key.
+# Run it from the Actions tab (Run workflow), then download the "cubix-test-apks" artifact at the bottom of the run.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Build the two debug APKs
+        working-directory: android
+        env:
+          BAZAAR_RSA_KEY: ${{ secrets.BAZAAR_RSA_KEY }}
+          MYKET_RSA_KEY: ${{ secrets.MYKET_RSA_KEY }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleBazaarDebug assembleMyketDebug --stacktrace
+      - name: Name the files
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/bazaar/debug/*.apk out/cubix-bazaar-test.apk
+          cp android/app/build/outputs/apk/myket/debug/*.apk out/cubix-myket-test.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cubix-test-apks
+          path: out/*.apk

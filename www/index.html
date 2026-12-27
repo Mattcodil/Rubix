@@ -266,9 +266,8 @@ body[data-mode=camp]{--face-rgb:26,100,224}
 body[data-mode=daily]{--face-rgb:255,140,26}
 body[data-mode=free]{--face-rgb:244,244,238}
 body{background-color:var(--bg);background-image:radial-gradient(95% 52% at 50% 46%,rgba(var(--face-rgb),.17),transparent 70%),radial-gradient(130% 80% at 50% 0%,#232739,transparent 62%);transition:background-image .6s}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
-  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:46px 46px;background-position:center;
-  -webkit-mask-image:radial-gradient(70% 55% at 50% 48%,#000,transparent 78%);mask-image:radial-gradient(70% 55% at 50% 48%,#000,transparent 78%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.3;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:46px 46px;background-position:center}
 #app{position:relative;z-index:1}
 
 /* keycaps */
@@ -493,7 +492,7 @@ body[data-event=nowruz]{--face-rgb:76,195,107}
 .hevent{display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(var(--face-rgb),.7);background:linear-gradient(90deg,rgba(var(--face-rgb),.22),rgba(27,29,38,.9));color:var(--fg);font-size:14px;font-weight:800;box-shadow:0 0 18px rgba(var(--face-rgb),.25)}
 .hevent b{padding:5px 11px;border-radius:9px;background:var(--y);color:var(--accent-ink);font-size:12.5px;animation:curpulse 2s ease-in-out infinite}
 .hevent[disabled]{opacity:1}
-body.lowq #festive{display:none}
+body.lowq #festive,body.playing #festive{display:none}
 /* the cube canvas sits above the glow, so the buttons that float over it must sit above the canvas */
 .tools,.tip{z-index:3}
 
@@ -581,6 +580,22 @@ body.home-open #stage{max-width:var(--col);margin-inline:auto}
   .home-act{gap:8px}
 }
 @media (max-height:600px){.hmis{display:none}.home-title p{display:none}}
+
+/* ===== usability pass: touch targets of at least 44px, and the height they cost is taken back elsewhere ===== */
+.gear{width:44px;height:44px}
+.brand{min-height:44px}
+.seg button{height:40px}
+.seg.modes button,.seg.sizes button{height:44px}
+.lvl .nav{width:44px;height:44px}
+.lvl{padding:3px}
+.sub{min-height:40px}
+.timer{font-size:clamp(34px,min(10.5vw,6.2vh),50px);padding:2px 18px 4px;line-height:1.1}
+.mini{margin-top:0}
+.mini span{padding:2px 10px 3px}
+.tool{height:46px}
+/* only one yellow key on the screen: the main action. The hint is a dark key with a yellow edge, and turns orange when it needs buying */
+#btnHint:not(:disabled){background:linear-gradient(180deg,#2e3141,#232632);color:var(--y);border-color:#8a7a22 #5b5218 #181a22;box-shadow:inset 0 1px 0 var(--lit),0 3px 0 var(--edge);font-weight:800}
+#btnHint.buy:not(:disabled){background:linear-gradient(180deg,#ffa347,#ff8c1a);color:#2a1300;border-color:#ffc487 #cf6f08 #a85800;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #7a3f00}
 body.lowq::before,body.lowq #aura{display:none}
 @media (prefers-reduced-motion:reduce){
   .hstripe i,#home{animation:none;transition:none}
@@ -1399,7 +1414,8 @@ if(!renderer){
   stage.insertAdjacentHTML('beforeend','<p class="nogl">این دستگاه یا مرورگر WebGL را پشتیبانی نمی‌کند، پس مکعب سه‌بعدی نمایش داده نمی‌شود.</p>');
   return;
 }
-function dpr(){ return set.lowq?1:Math.min(window.devicePixelRatio||1,2); }
+var weakDevice=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||4)<=2;
+function dpr(){ return set.lowq?1:Math.min(window.devicePixelRatio||1,weakDevice?1.5:2); }
 var scene=new T.Scene();
 var camera=new T.PerspectiveCamera(38,1,0.1,100);
 scene.add(camera);
@@ -1408,8 +1424,10 @@ var key=new T.DirectionalLight(0xffffff,0.5); key.position.set(2,4,3); camera.ad
 var fill=new T.DirectionalLight(0xbfd0ff,0.2); fill.position.set(-3,-1,2); camera.add(fill);
 var rim=new T.DirectionalLight(0x9bb6ff,0.28); rim.position.set(-2,3,-4); camera.add(rim);
 /* soft studio reflection map: gives stickers a glossy highlight without changing their colours */
-var envTex=null;
-try{
+var envTex=null, envTried=false;
+function getEnv(){
+  if(envTried) return envTex; envTried=true;
+  try{
   var ecv=document.createElement('canvas'); ecv.width=256; ecv.height=128; var eg=ecv.getContext('2d');
   var egr=eg.createLinearGradient(0,0,0,128); egr.addColorStop(0,'#dfe6ff'); egr.addColorStop(0.45,'#6a73a6'); egr.addColorStop(0.55,'#2a2f55'); egr.addColorStop(1,'#080a14');
   eg.fillStyle=egr; eg.fillRect(0,0,256,128);
@@ -1419,6 +1437,8 @@ try{
   if(T.sRGBEncoding!==undefined) etx.encoding=T.sRGBEncoding; if(T.SRGBColorSpace) etx.colorSpace=T.SRGBColorSpace;
   var pm=new T.PMREMGenerator(renderer); envTex=pm.fromEquirectangular(etx).texture; etx.dispose(); pm.dispose();
 }catch(err){ envTex=null; }
+  return envTex;
+}
 /* a glow behind the cube in the theme's colour, and a soft contact shadow under it */
 (function(){
   var st=document.createElement('style');
@@ -1455,6 +1475,8 @@ function resetView(){
   var q0=cam.q.clone(), q1=viewQuat(HOME[0],HOME[1]); cam.vy=0; cam.vp=0;
   tween(450,easeInOut,function(p){ cam.q.copy(q0).slerp(q1,p); });
 }
+/* how many coins the game hands out; the shop prices are in the catalogue tables */
+var ECON={star:3,boss:10,ach:10,daily:10,freeSolve:3,freeBest:5,freeCap:15,missionBonus:40};
 var INSPECT_MS=15000, LEVELS=50, UNDOS=5, HINTS=3;   /* free hints per cube; more can be bought in the shop */
 
 /* ---------- settings, sound, haptics ---------- */
@@ -1691,7 +1713,7 @@ function applyTheme(id){
     var m=stickerMat[k], hex=t.c[k];
     m.roughness=t.rough; m.metalness=t.metal;
     /* reflections cost a lot on weak phones, so only the shiny themes use them, and never in low quality */
-    var shiny=!set.lowq&&envTex&&t.env>0;
+    var shiny=!set.lowq&&t.env>0&&getEnv();
     m.envMap=shiny?envTex:null; m.envMapIntensity=t.env||0;
     if(t.shapes){ var key='s'+k; if(!texCache[key]) texCache[key]=shapeTex(k,hex); m.map=texCache[key]; m.color.setHex(0xffffff); }
     else { m.map=null; m.color.setHex(hex); }
@@ -1702,7 +1724,7 @@ function applyTheme(id){
   if(t.wood){ if(!texCache.wood) texCache.wood=woodTex(); bodyMat.map=texCache.wood; } else bodyMat.map=null;
   bodyMat.roughness=t.wood?0.9:t.glass?0.1:0.7; bodyMat.metalness=t.bmetal!=null?t.bmetal:t.glass?0.3:t.emi?0.25:0.1;
   bodyMat.transparent=!!t.glass; bodyMat.opacity=t.glass?0.26:1; bodyMat.depthWrite=!t.glass;
-  bodyMat.envMap=(!set.lowq&&envTex&&t.glass)?envTex:null; bodyMat.envMapIntensity=0.6;
+  bodyMat.envMap=(!set.lowq&&t.glass&&getEnv())?envTex:null; bodyMat.envMapIntensity=0.6;
   bodyMat.needsUpdate=true;
   document.body.classList.toggle('lowq',!!set.lowq);
   if(typeof setFestive==='function'&&typeof renderEvent==='function') renderEvent();
@@ -2199,6 +2221,7 @@ function refreshDock(){
 }
 function setPhase(p,extra){
   S.phase=p;
+  document.body.classList.toggle('playing',p==='solving'||p==='inspect');
   statusEl.innerHTML=statusFor(p)+(extra||'');
   statusEl.className='status'+(S.mode==='tut'?' lesson':'');
   if(S.mode==='free'||S.mode==='daily'){
@@ -2249,7 +2272,7 @@ function finishSolve(){
   setPhase('solved',isPB?' · <span class="pb">رکورد جدید!</span>':'');
   timerEl.classList.add('pop');
   refreshStats(); celebrate(); sfx.win(); buzz([20,40,20,40,60]);
-  freeCoins(isPB?10:5);
+  freeCoins(isPB?ECON.freeBest:ECON.freeSolve);
   addPlay(t,S.moves); mission('free',1); if(S.n>=4) mission('big',1);
   if(S.n===3&&t<60000) unlock('sub60'); if(S.n===3&&t<30000) unlock('sub30'); if(S.n===5) unlock('big');
 }
@@ -2270,11 +2293,11 @@ function faceWave(){
     },i*85);
   });
 }
-/* free-mode solves pay a little, but only on 3x3 and up and no more than 30 coins a day */
+/* free-mode solves pay a little, but only on 3x3 and up and only up to ECON.freeCap coins a day */
 function freeCoins(n){
   if(S.n<3) return;
   var k=keyOf(new Date()); if(wal.freeDay!==k){ wal.freeDay=k; wal.freeGot=0; }
-  var g=Math.min(n,Math.max(0,30-(wal.freeGot||0)));
+  var g=Math.min(n,Math.max(0,ECON.freeCap-(wal.freeGot||0)));
   if(g>0){ wal.freeGot=(wal.freeGot||0)+g; addCoins(g); }
 }
 function celebrate(){
@@ -2298,8 +2321,11 @@ function updateMoves(){
   $('#sMoves').textContent=S.moves; $('#dMoves').textContent=S.moves;
   if(S.mode==='camp') renderCampHud();
 }
-var tipEl=$('#tip'),tipGone=false;
-function hideTip(){ if(!tipGone){tipGone=true;tipEl.classList.add('gone')} }
+/* the swipe tip is shown for the first three games only: after that it is just noise */
+var tipEl=$('#tip'),tipGone=false,tipN=0;
+try{ tipN=+localStorage.getItem('cubix-tip-v1')||0; }catch(e){}
+if(tipN>=3){ tipGone=true; tipEl.classList.add('gone'); }
+function hideTip(){ if(!tipGone){ tipGone=true; tipEl.classList.add('gone'); try{ localStorage.setItem('cubix-tip-v1',String(tipN+1)); }catch(e){} } }
 
 /* ----- undo and hint ----- */
 function undoOK(){
@@ -2326,6 +2352,7 @@ function updateTools(){
   u.disabled=!undoOK(); h.disabled=!hintBase();
   u.textContent='برگشت'+(S.mode==='camp'?' · '+S.undos:'');
   h.textContent=S.mode==='tut'?'راهنما':hintsLeft()>0?'راهنما · '+hintsLeft():'راهنما · خرید';
+  h.classList.toggle('buy',S.mode!=='tut'&&hintsLeft()<=0);
 }
 function doUndo(){
   if(!undoOK()) return;
@@ -2468,7 +2495,7 @@ function finishLevel(){
   saveProg();
   if(stars===3) unlock('clean'); checkAch();
   addPlay(t,mv); mission('level',1); if(stars===3) mission('star3',1); if(!S.hinted) mission('clean',1);
-  var gain=Math.max(0,stars-prevStars)*10+(c.boss&&prevStars===0?20:0);
+  var gain=Math.max(0,stars-prevStars)*ECON.star+(c.boss&&prevStars===0?ECON.boss:0);
   if(gain>0) addCoins(gain);
   setCard({title:'مرحله '+S.level,sub:c.n+'×'+c.n+(c.boss?' · باس':''),stars:stars,moves:mv,time:t,n:c.n});
   $('#cTime').textContent=fmt(t);
@@ -2548,7 +2575,7 @@ function finishDaily(){
   setPhase('solved'); timerEl.classList.add('pop');
   celebrate(); sfx.win(); buzz([20,40,20,40,60]);
   checkAch();
-  if(!d){ addCoins(20,'چالش روزانه'); mission('daily',1); }
+  if(!d){ addCoins(ECON.daily,'چالش روزانه'); mission('daily',1); }
   var sr=STREAK_R[st], sck=st+'@'+streakStart();
   if(sr&&!daily.claimed[sck]){ daily.claimed[sck]=1; saveDaily(); addCoins(sr,'رشته‌ی '+st+' روزه'); }
   addPlay(t,mv); remSchedule();
@@ -2563,7 +2590,7 @@ function finishDaily(){
   $('#rMap').textContent='آمار'; $('#rNext').textContent='مراحل'; $('#rNext').disabled=false;
   setTimeout(function(){ if(S.mode==='daily'&&S.phase==='solved') openSheet($('#resSheet')); },1000);
 }
-var STREAK_R={3:30,7:100,14:200,30:500};
+var STREAK_R={3:20,7:60,14:120,30:300};
 function renderStreakRow(){
   var st=streak(), sk=streakStart(), h='';
   Object.keys(STREAK_R).forEach(function(n){
@@ -2701,7 +2728,7 @@ function achCount(){ return ACH.filter(function(a){return ach[a.id]}).length; }
 function unlock(id,silent){
   if(ach[id]) return;
   ach[id]=Date.now(); saveAch();
-  if(typeof addCoins==='function'&&wal&&wal.owned) wal.coins+=25, saveWal();
+  if(typeof addCoins==='function'&&wal&&wal.owned) wal.coins+=ECON.ach, saveWal();
   if(!silent){ toastQ.push(id); if(!toastBusy) nextToast(); }
 }
 function nextToast(){
@@ -2925,7 +2952,7 @@ function shopArt(p){
   return o+'</svg>';
 }
 /* hint packs bought with coins (the real-money ones are in SHOP) */
-var HINT_PACKS=[{n:5,coins:100},{n:15,coins:270},{n:40,coins:640}];
+var HINT_PACKS=[{n:5,coins:200},{n:15,coins:540},{n:40,coins:1280}];
 var Shop={tab:'coins'};
 function packHtml(o){
   return '<div class="pack'+(o.wide?' wide':'')+(o.hot?' hot':'')+'">'+(o.tag?'<span class="ptag">'+o.tag+'</span>':'')
@@ -3065,13 +3092,13 @@ function rankInfo(){
 var WKEY2='cubix-weekly-v1', wk={id:-1,prog:{},done:{},bonus:false};
 function weekId(){ var d=new Date(); return Math.floor((Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)+5)/7); }   /* weeks start on Saturday */
 var MPOOL=[
-  {id:'lv',n:'۵ مرحله‌ی کمپین رو حل کن',goal:5,ev:'level',coins:40},
-  {id:'st3',n:'۳ بار سه‌ستاره بگیر',goal:3,ev:'star3',coins:50},
-  {id:'daily',n:'۳ چالش روزانه رو حل کن',goal:3,ev:'daily',coins:60},
-  {id:'free',n:'۵ مکعب رو توی حالت آزاد حل کن',goal:5,ev:'free',coins:40},
-  {id:'duel',n:'یه چالش دوستان رو حل کن',goal:1,ev:'duel',coins:40},
-  {id:'clean',n:'۳ مرحله رو بدون راهنما حل کن',goal:3,ev:'clean',coins:50},
-  {id:'big',n:'یه ۴×۴ یا ۵×۵ رو توی حالت آزاد حل کن',goal:1,ev:'big',coins:50}
+  {id:'lv',n:'۵ مرحله‌ی کمپین رو حل کن',goal:5,ev:'level',coins:20},
+  {id:'st3',n:'۳ بار سه‌ستاره بگیر',goal:3,ev:'star3',coins:25},
+  {id:'daily',n:'۳ چالش روزانه رو حل کن',goal:3,ev:'daily',coins:30},
+  {id:'free',n:'۵ مکعب رو توی حالت آزاد حل کن',goal:5,ev:'free',coins:20},
+  {id:'duel',n:'یه چالش دوستان رو حل کن',goal:1,ev:'duel',coins:20},
+  {id:'clean',n:'۳ مرحله رو بدون راهنما حل کن',goal:3,ev:'clean',coins:25},
+  {id:'big',n:'یه ۴×۴ یا ۵×۵ رو توی حالت آزاد حل کن',goal:1,ev:'big',coins:25}
 ];
 function weekMissions(){
   var R=rng(weekId()*7919+13), pool=MPOOL.slice(), out=[];
@@ -3093,7 +3120,7 @@ function mission(ev,n){
     if(wk.prog[m.id]>=m.goal){ wk.done[m.id]=1; addCoins(m.coins,'ماموریت'); }
   });
   if(changed){
-    if(!wk.bonus&&ms.every(function(m){return wk.done[m.id]})){ wk.bonus=true; addCoins(80,'همه‌ی ماموریت‌های هفته'); }
+    if(!wk.bonus&&ms.every(function(m){return wk.done[m.id]})){ wk.bonus=true; addCoins(ECON.missionBonus,'همه‌ی ماموریت‌های هفته'); }
     saveWeek(); if(Home.open) renderHome();
   }
 }
@@ -3105,7 +3132,7 @@ function missionHtml(){
     for(var i=0;i<m.goal;i++) pips+='<i'+(i<p?' class="on"':'')+'></i>';
     h+='<div class="mis'+(done?' done':'')+'"><div><b>'+m.n+'</b><span class="pips">'+pips+'</span></div><span class="mc">'+(done?'✓':'+'+m.coins)+'</span></div>';
   });
-  return h+'<p class="cap" style="margin:6px 0 0">'+(wk.bonus?'همه‌ی ماموریت‌های این هفته تموم شد. 🎉':'با تموم‌کردن هر سه، ۸۰ سکه‌ی جایزه هم می‌گیری. ماموریت‌ها شنبه‌ها عوض می‌شن.')+'</p>';
+  return h+'<p class="cap" style="margin:6px 0 0">'+(wk.bonus?'همه‌ی ماموریت‌های این هفته تموم شد. 🎉':'با تموم‌کردن هر سه، '+ECON.missionBonus+' سکه‌ی جایزه هم می‌گیری. ماموریت‌ها شنبه‌ها عوض می‌شن.')+'</p>';
 }
 
 /* ----- the profile sheet ----- */
@@ -3201,7 +3228,7 @@ function setFestive(fx,rgb){
   if(!on){ festive.innerHTML=''; festiveFx=''; return; }
   if(festiveFx===fx) return;
   festiveFx=fx; festive.className='fx-'+fx; var h='';
-  for(var i=0;i<22;i++){
+  for(var i=0;i<14;i++){
     var sz=fx==='petal'?7+Math.random()*7:fx==='ember'?2.5+Math.random()*3:3+Math.random()*4.5;
     h+='<i style="--x:'+(Math.random()*100).toFixed(1)+'vw;--s:'+sz.toFixed(1)+'px;--d:'+(fx==='ember'?7+Math.random()*7:9+Math.random()*9).toFixed(1)+'s;--dl:-'+(Math.random()*14).toFixed(1)+'s;--dx:'+((Math.random()-.5)*90).toFixed(0)+'px"></i>';
   }
@@ -3830,10 +3857,13 @@ document.querySelectorAll('#modes button').forEach(function(b){ b.addEventListen
 
 /* ---------- camera ---------- */
 var VW=1,VH=1;
+var lastFit={w:0,h:0,d:0};
 function fitCamera(){
   var w=stage.clientWidth,h=stage.clientHeight; if(!w||!h) return;
   VW=w; VH=h; poke();
-  renderer.setPixelRatio(dpr());
+  var d=dpr(); if(w===lastFit.w&&h===lastFit.h&&d===lastFit.d) return;   /* nothing changed: do not reallocate the canvas */
+  lastFit={w:w,h:h,d:d};
+  renderer.setPixelRatio(d);
   renderer.setSize(w,h,false);
   stage.style.setProperty('--r',(Math.min(w,h)/2)+'px');
   camera.aspect=w/h; camera.updateProjectionMatrix();

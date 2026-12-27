@@ -14,12 +14,21 @@ android {
     namespace = "app.cubix.game"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
+<<<<<<< Updated upstream:app/build.gradle
     applicationId "app.cubix.game"
     minSdkVersion rootProject.ext.minSdkVersion
     targetSdkVersion rootProject.ext.targetSdkVersion
     versionCode appVersionCode
     versionName "1.0.0"
     testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+=======
+        applicationId "app.cubix.game"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode appVersionCode
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+>>>>>>> Stashed changes:android/android/app/build.gradle
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
